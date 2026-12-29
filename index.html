@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fenomena Buchona, Gaya Hidup Flexing Pasangan Kartel Narkoba — Laporan Investigasi</title>
+
+  <!-- Google Fonts: Newsreader / Playfair Display (Editorial H1/H2), Montserrat (Body Copy), Space Grotesk (Labels/Annotations) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet CSS (Open Satellites/OSM without API Key) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F8F7F4',
+            surface: '#FFFFFF',
+            surfaceAlt: '#EFECE6',
+            ink: '#16181D',
+            inkMuted: '#4A505C',
+            cerulean: '#0072B2',
+            tahanan: '#D55E00',
+            emas: '#E69F00',
+            tealSafe: '#009E73',
+            unguSafe: '#CC79A7',
+            borderHair: '#D6D2C9'
+          },
+          fontFamily: {
+            editorial: ['Playfair Display', 'Newsreader', 'Georgia', 'serif'],
+            body: ['Montserrat', 'system-ui', 'sans-serif'],
+            label: ['Space Grotesk', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #F8F7F4;
+      --bg-surface: #FFFFFF;
+      --ink-main: #16181D;
+      --ink-muted: #4A505C;
+      --accent-cerulean: #0072B2;
+      --accent-tahanan: #D55E00;
+      --accent-emas: #E69F00;
+      --accent-teal: #009E73;
+      --border-hair: #D6D2C9;
+      --cover-bg: #0D3342;
+      --cover-box: #071D26;
+      --body-scale: 1;
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #0E1318;
+      --bg-surface: #161D24;
+      --ink-main: #F3F5F7;
+      --ink-muted: #B6C0CC;
+      --border-hair: #2A3642;
+    }
+
+    html[data-theme="dark"] svg text[fill="#16181D"],
+    html[data-theme="dark"] svg text[fill="#4A505C"] {
+      fill: #E6EDF3;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-main);
+      font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+      font-size: calc(17px * var(--body-scale));
+      line-height: 1.72;
+      overflow-x: hidden;
+    }
+
+    /* Cover bergaya potret/vertikal sesuai tangkapan layar detikNews */
+    .buchona-cover-frame {
+      min-height: min(94vh, 920px);
+      aspect-ratio: 3 / 4;
+      max-width: 520px;
+      background-color: var(--cover-bg);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 12px,
+        transparent 12px,
+        transparent 24px
+      );
+    }
+
+    @media (max-width: 640px) {
+      .buchona-cover-frame {
+        aspect-ratio: auto;
+        min-height: 780px;
+      }
+    }
+
+    /* Motion Grafis 1: Paradoks Flexing ke Baju Oranye */
+    @keyframes scanBar {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(420%); }
+    }
+    .motion-paused .motion-anim {
+      animation-play-state: paused !important;
+    }
+    .scan-beam {
+      animation: scanBar 3.6s linear infinite;
+    }
+
+    /* Motion Grafis 2: Aliran Uang Panas ke Aset */
+    @keyframes flowDash {
+      to { stroke-dashoffset: -48; }
+    }
+    .flow-line {
+      stroke-dasharray: 8 8;
+      animation: flowDash 1.4s linear infinite;
+    }
+
+    /* Motion Grafis 3: Orbit Kapital Erotis */
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .orbit-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: orbitSpin 16s linear infinite;
+    }
+
+    .prose-col {
+      max-width: 68ch;
+    }
+
+    /* Progress bar baca */
+    #read-progress {
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 80ms linear;
+    }
+
+    /* Mode Sorotan Bukti */
+    body.evidence-mode .narrative-context {
+      opacity: 0.42;
+      transition: opacity 240ms ease;
+    }
+    body.evidence-mode .narrative-context:hover,
+    body.evidence-mode .evidence-highlight {
+      opacity: 1;
+    }
+    body.evidence-mode .evidence-highlight {
+      background: linear-gradient(180deg, transparent 62%, rgba(230, 159, 0, 0.28) 62%);
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+
+    /* Scrollytelling step aktif */
+    .scrolly-step {
+      border-left: 3px solid var(--border-hair);
+      background-color: rgba(255, 255, 255, 0.35);
+      transition: border-color 240ms ease, background-color 240ms ease;
+    }
+    html[data-theme="dark"] .scrolly-step {
+      background-color: rgba(22, 29, 36, 0.45);
+    }
+    .scrolly-step.is-active {
+      border-left-color: var(--accent-tahanan);
+      background-color: rgba(255, 255, 255, 0.92);
+    }
+    html[data-theme="dark"] .scrolly-step.is-active {
+      background-color: rgba(22, 29, 36, 0.96);
+    }
+
+    /* Animasi denyut halus untuk motion grafis */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.6s infinite ease-out;
+    }
+
+    /* Bar Chart animasi */
+    .bar-rect {
+      transition: width 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, filter 220ms ease;
+    }
+
+    /* Leaflet custom styling */
+    #leaflet-map {
+      width: 100%;
+      height: 390px;
+      z-index: 1;
+      background: #E5E9EC;
+    }
+    @media (min-width: 1024px) {
+      #leaflet-map {
+        height: 450px;
+      }
+    }
+
+    /* Focus ring aksesibilitas */
+    button:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--accent-cerulean);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#0072B2]/15 selection:text-[#0072B2]">
+
+  <!-- Progress Bar Membaca -->
+  <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-borderHair/60" aria-hidden="true">
+    <div id="read-progress" class="h-full w-full bg-tahanan"></div>
+  </div>
+
+  <!-- Top Bar Tipis Bergaya Tangkapan Layar (detikNews) -->
+  <header class="sticky top-1 z-40 mx-auto max-w-5xl px-3 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-ink bg-surface/95 px-3.5 py-2 shadow-sm backdrop-blur-md">
+      <div class="flex items-center gap-2.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-tahanan" aria-hidden="true"></span>
+        <span class="font-label text-sm sm:text-base font-bold tracking-tight text-ink">detikNews</span>
+        <span class="hidden md:inline rounded-full bg-cerulean/10 px-2.5 py-0.5 font-label text-xs font-semibold text-cerulean">
+          Sorotan Bukti
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5" role="group" aria-label="Kontrol ukuran teks, audio, dan tema">
+        <button id="btn-font-dec" type="button" class="rounded-lg border-2 border-ink bg-surface px-2.5 py-1 font-label text-xs font-bold text-ink hover:bg-canvas" aria-label="Perkecil ukuran huruf">A&minus;</button>
+        <button id="btn-font-inc" type="button" class="rounded-lg border-2 border-ink bg-surface px-2.5 py-1 font-label text-xs font-bold text-ink hover:bg-canvas" aria-label="Perbesar ukuran huruf">A+</button>
+        <button id="btn-audio-toggle" type="button" aria-pressed="false" class="rounded-lg border-2 border-ink bg-surface px-2.5 py-1 font-label text-xs font-bold text-ink hover:bg-canvas" aria-label="Bisukan atau aktifkan efek suara">Mute</button>
+        <button id="btn-theme-toggle" type="button" aria-pressed="false" class="rounded-lg border-2 border-ink bg-surface px-3 py-1 font-label text-xs font-bold text-ink hover:bg-canvas">
+          <span id="theme-label">Terang</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cover Utama Vertikal Bergaya detikNews -->
+  <section class="mx-auto flex justify-center px-3 pt-6 pb-10 sm:px-6" aria-label="Sampul Laporan Investigasi detikNews">
+    <div class="buchona-cover-frame relative flex w-full flex-col items-center justify-between overflow-hidden rounded-[28px] border-2 border-ink px-5 py-7 text-center text-white shadow-xl sm:px-7">
+      <!-- Badge Identitas detikNews -->
+      <div class="w-full">
+        <span class="inline-flex items-center rounded-full border-2 border-emas bg-cover-box px-5 py-1.5 font-label text-sm font-bold tracking-wide text-emas shadow">
+          detikNews
+        </span>
+
+        <!-- Judul Utama -->
+        <h1 class="mt-5 font-editorial text-3xl sm:text-4xl font-extrabold leading-[1.12] tracking-tight text-white">
+          Fenomena Buchona,<br />
+          <span class="text-emas">Gaya Hidup Flexing</span><br />
+          Pasangan Kartel Narkoba
+        </h1>
+
+        <!-- Kotak Ringkasan Berbingkai Tebal -->
+        <div class="mt-5 rounded-2xl border-2 border-emas bg-cover-box/95 px-4 py-4 text-sm sm:text-[15px] leading-relaxed text-white/95 shadow-inner">
+          Dari siaran TikTok <strong class="text-emas">@santi.shop03</strong> di Sungai Air Hitam, PALI, Sumatera Selatan, hingga baju tahanan oranye Bareskrim Polri. Jejak uang panas, subkultur <em>buchona</em> Sinaloa, dan disertasi UAQ.
+        </div>
+
+        <!-- Metadata Kredit Beraksen Warna -->
+        <div class="mt-5 space-y-1.5 font-label text-xs sm:text-[13px] leading-snug">
+          <p><span class="font-bold uppercase tracking-wider text-emas">KASUS</span> <span class="text-white/95">Ledi &amp; Santi &bull; Sungai Air Hitam, PALI</span></p>
+          <p><span class="font-bold uppercase tracking-wider text-emas">PENINDAKAN</span> <span class="text-white/95">Bareskrim Polri (28&ndash;29 Desember 2026)</span></p>
+          <p><span class="font-bold uppercase tracking-wider text-emas">REFERENSI</span> <span class="text-white/95">LA Times &bull; Alejandra Le&oacute;n Olvera (UAQ)</span></p>
+          <p class="pt-0.5 text-white/80">Redaksi detikNews &bull; Desember 2026</p>
+        </div>
+      </div>
+
+      <!-- Dua Tombol Aksi Utama -->
+      <div class="mt-6 flex w-full flex-wrap items-center justify-center gap-3">
+        <button
+          id="btn-cover-evidence"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-tahanan px-5 py-2.5 font-label text-sm font-bold text-white shadow transition hover:brightness-110"
+        >
+          <span aria-hidden="true">&#128269;</span>
+          Sorotan Bukti
+        </button>
+        <a
+          href="#isi-investigasi"
+          class="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-emas px-5 py-2.5 font-label text-sm font-bold text-ink shadow transition hover:brightness-105"
+        >
+          Mulai Baca &darr;
+        </a>
+      </div>
+
+      <!-- Kontrol Cepat di Dalam Cover -->
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5 font-label text-[11px]">
+        <button
+          id="btn-cover-motion"
+          type="button"
+          class="rounded-full border border-emas/70 bg-cover-box/90 px-3 py-1 font-semibold text-emas hover:bg-emas hover:text-ink"
+        >
+          Lihat Motion Grafis
+        </button>
+        <button
+          id="btn-cover-theme"
+          type="button"
+          class="rounded-full border border-white/30 bg-cover-box/90 px-3 py-1 font-semibold text-white hover:border-emas"
+        >
+          Mode Gelap/Terang
+        </button>
+      </div>
+
+      <!-- Ilustrasi Bawah Cover (SVG Kustom) -->
+      <svg viewBox="0 0 460 92" class="mt-5 w-full rounded-xl bg-cover-box/70 px-2" role="img" aria-label="Ilustrasi siluet kota, siaran flexing, dan garis polisi detikNews">
+        <rect x="14" y="48" width="58" height="44" rx="4" fill="#17495C" />
+        <rect x="82" y="34" width="74" height="58" rx="4" fill="#1D5A72" />
+        <rect x="310" y="38" width="68" height="54" rx="4" fill="#1D5A72" />
+        <rect x="388" y="52" width="58" height="40" rx="4" fill="#17495C" />
+        <circle cx="230" cy="36" r="22" fill="#E69F00" opacity="0.2" class="pulse-ring" />
+        <rect x="186" y="22" width="88" height="28" rx="8" fill="#E69F00" />
+        <text x="230" y="41" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="#16181D">BUKTI &amp; ASET</text>
+        <line x1="0" y1="86" x2="460" y2="86" stroke="#D55E00" stroke-width="5" stroke-dasharray="16 10" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- Sorotan Temuan Interaktif (Semua Kartu Bisa Diklik/Expand) -->
+  <section id="isi-investigasi" class="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <article
+        class="interactive-card cursor-pointer rounded-xl border-2 border-borderHair bg-surface p-4 shadow-sm transition hover:border-tahanan"
+        data-expand="card-1"
+        tabindex="0"
+        role="button"
+        aria-expanded="false"
+      >
+        <div class="flex items-center justify-between">
+          <p class="font-label text-[11px] font-semibold uppercase tracking-wider text-tahanan">Operasi Penindakan</p>
+          <span class="font-label text-[11px] text-inkMuted">+ Detail</span>
+        </div>
+        <p class="mt-1 font-editorial text-3xl font-bold text-ink">30 Orang</p>
+        <p class="mt-1 text-xs text-inkMuted leading-relaxed">Santi diamankan bersama 29 orang lainnya saat jaringan Ledi dibongkar.</p>
+        <p class="card-detail hidden mt-2.5 border-t border-borderHair pt-2 text-xs text-ink leading-relaxed">
+          Brigjen Kristian Siagian (Dir Tipid Narkoba Bareskrim Polri) mengonfirmasi penangkapan istri sang bandar pada Senin (28/12/2026); operasi berlanjut Selasa (29/12/2026).
+        </p>
+      </article>
+
+      <article
+        class="interactive-card cursor-pointer rounded-xl border-2 border-borderHair bg-surface p-4 shadow-sm transition hover:border-cerulean"
+        data-expand="card-2"
+        tabindex="0"
+        role="button"
+        aria-expanded="false"
+      >
+        <div class="flex items-center justify-between">
+          <p class="font-label text-[11px] font-semibold uppercase tracking-wider text-cerulean">Kategori Aset Disita</p>
+          <span class="font-label text-[11px] text-inkMuted">+ Detail</span>
+        </div>
+        <p class="mt-1 font-editorial text-3xl font-bold text-ink">7 Jenis</p>
+        <p class="mt-1 text-xs text-inkMuted leading-relaxed">Mobil, motor, kebun sawit, tanah, tambak, barang bermerek, dan perhiasan.</p>
+        <p class="card-detail hidden mt-2.5 border-t border-borderHair pt-2 text-xs text-ink">
+          Menurut Kombes Winardy, uang panas hasil narkoba dikonversi menjadi rumah, perhiasan, serta tas dan pakaian bermerek.
+        </p>
+      </article>
+
+      <article
+        class="interactive-card cursor-pointer rounded-xl border-2 border-borderHair bg-surface p-4 shadow-sm transition hover:border-emas"
+        data-expand="card-3"
+        tabindex="0"
+        role="button"
+        aria-expanded="false"
+      >
+        <div class="flex items-center justify-between">
+          <p class="font-label text-[11px] font-semibold uppercase tracking-wider text-emas">Status Forensik</p>
+          <span class="font-label text-[11px] text-inkMuted">+ Detail</span>
+        </div>
+        <p class="mt-1 font-editorial text-3xl font-bold text-ink">Uji Keaslian</p>
+        <p class="mt-1 text-xs text-inkMuted leading-relaxed">Perhiasan dan barang mewah masih diuji keasliannya oleh penyidik.</p>
+        <p class="card-detail hidden mt-2.5 border-t border-borderHair pt-2 text-xs text-ink">
+          Kontras antara tampilan glamor di TikTok @santi.shop03 dan verifikasi forensik menjadi sorotan utama penyidikan.
+        </p>
+      </article>
+
+      <article
+        class="interactive-card cursor-pointer rounded-xl border-2 border-borderHair bg-surface p-4 shadow-sm transition hover:border-tealSafe"
+        data-expand="card-4"
+        tabindex="0"
+        role="button"
+        aria-expanded="false"
+      >
+        <div class="flex items-center justify-between">
+          <p class="font-label text-[11px] font-semibold uppercase tracking-wider text-tealSafe">Kerangka Akademik</p>
+          <span class="font-label text-[11px] text-inkMuted">+ Detail</span>
+        </div>
+        <p class="mt-1 font-editorial text-3xl font-bold text-ink">Kapital Erotis</p>
+        <p class="mt-1 text-xs text-inkMuted leading-relaxed">Disertasi Alejandra Le&oacute;n Olvera (UAQ) tentang <em class="italic">mujer cabrona</em>.</p>
+        <p class="card-detail hidden mt-2.5 border-t border-borderHair pt-2 text-xs text-ink">
+          Membedah <em>narcoglamour</em>, daya tawar sosial, serta ilusi jalan pintas kekayaan lewat <em>narcomarketing</em>.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Bagian Motion Grafis Interaktif Utama (Play/Pause/Replay + Klik Inspeksi) -->
+  <section id="motion-grafis-utama" class="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8" aria-label="Motion Grafis Interaktif Investigasi">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="font-label text-xs font-bold uppercase tracking-wider text-tahanan">Motion Grafis Interaktif</p>
+        <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Lima Gerak Visual Kunci dalam Laporan</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-motion-toggle" type="button" class="rounded-lg border-2 border-ink bg-ink px-3.5 py-1.5 font-label text-xs font-bold text-canvas">
+          Jeda Animasi
+        </button>
+        <button id="btn-motion-replay" type="button" class="rounded-lg border-2 border-borderHair bg-surface px-3.5 py-1.5 font-label text-xs font-bold text-ink hover:border-cerulean">
+          Putar Ulang
+        </button>
+      </div>
+    </div>
+
+    <div id="motion-deck" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <!-- Motion 1: Paradoks Flexing ke Baju Oranye -->
+      <article class="interactive-card rounded-2xl border-2 border-borderHair bg-surface p-4 shadow-sm" tabindex="0">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-xs font-bold uppercase text-tahanan">1. Paradoks Citra</span>
+          <button type="button" data-motion-focus="flex" class="motion-phase-btn rounded-md bg-tealSafe px-2.5 py-1 font-label text-[11px] font-bold text-white">
+            Toggle Fase
+          </button>
+        </div>
+        <h3 class="mt-1 font-editorial text-lg font-bold text-ink">Paradoks Flexing ke Baju Oranye</h3>
+        <div class="relative mt-3 overflow-hidden rounded-xl border border-borderHair bg-canvas p-3">
+          <div class="motion-anim scan-beam pointer-events-none absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-emas/35 to-transparent"></div>
+          <svg viewBox="0 0 320 110" class="w-full" role="img" aria-label="Animasi transisi TikTok @santi.shop03 ke baju tahanan oranye">
+            <rect x="10" y="16" width="132" height="78" rx="10" fill="#009E73" opacity="0.16" stroke="#009E73" stroke-width="2" />
+            <text x="76" y="46" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="#009E73">@santi.shop03</text>
+            <text x="76" y="66" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="9.5" fill="#16181D">Gaun Hijau &amp; Pajero</text>
+            <path d="M148 55 L172 55" stroke="#16181D" stroke-width="2.5" />
+            <rect x="178" y="16" width="132" height="78" rx="10" fill="#D55E00" opacity="0.18" stroke="#D55E00" stroke-width="2" />
+            <text x="244" y="46" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="#D55E00">Baju Tahanan</text>
+            <text x="244" y="66" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="9.5" fill="#16181D">Bareskrim (29 orang)</text>
+          </svg>
+        </div>
+        <p id="motion-1-note" class="mt-3 text-xs text-inkMuted leading-relaxed">
+          Klik &ldquo;Toggle Fase&rdquo; untuk memeriksa transisi dari siaran glamor di PALI ke penindakan Bareskrim Polri.
+        </p>
+      </article>
+
+      <!-- Motion 2: Alur Pencucian Uang Panas ke Aset -->
+      <article class="interactive-card rounded-2xl border-2 border-borderHair bg-surface p-4 shadow-sm" tabindex="0">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-xs font-bold uppercase text-cerulean">2. Jejak Dana</span>
+          <button type="button" data-asset-jump="lahan" class="rounded-md bg-cerulean px-2.5 py-1 font-label text-[11px] font-bold text-white">
+            Fokus Aset
+          </button>
+        </div>
+        <h3 class="mt-1 font-editorial text-lg font-bold text-ink">Alur Pencucian Uang Panas ke Aset</h3>
+        <div class="mt-3 rounded-xl border border-borderHair bg-canvas p-3">
+          <svg viewBox="0 0 320 110" class="w-full" role="img" aria-label="Animasi aliran uang panas menjadi properti, kebun sawit, tambak, dan barang mewah">
+            <circle cx="48" cy="55" r="28" fill="#0072B2" opacity="0.16" stroke="#0072B2" stroke-width="2" />
+            <text x="48" y="59" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700" fill="#0072B2">UANG</text>
+            <line x1="78" y1="55" x2="188" y2="28" stroke="#E69F00" stroke-width="2.5" class="motion-anim flow-line" />
+            <line x1="78" y1="55" x2="188" y2="55" stroke="#009E73" stroke-width="2.5" class="motion-anim flow-line" />
+            <line x1="78" y1="55" x2="188" y2="84" stroke="#0072B2" stroke-width="2.5" class="motion-anim flow-line" />
+            <rect x="190" y="14" width="120" height="24" rx="6" fill="#FFFFFF" stroke="#E69F00" />
+            <text x="250" y="30" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="9.5" fill="#16181D">Perhiasan &amp; Tas Mewah</text>
+            <rect x="190" y="43" width="120" height="24" rx="6" fill="#FFFFFF" stroke="#009E73" />
+            <text x="250" y="59" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="9.5" fill="#16181D">Sawit, Tanah &amp; Tambak</text>
+            <rect x="190" y="72" width="120" height="24" rx="6" fill="#FFFFFF" stroke="#0072B2" />
+            <text x="250" y="88" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="9.5" fill="#16181D">Rumah, Mobil &amp; Motor</text>
+          </svg>
+        </div>
+        <p class="mt-3 text-xs text-inkMuted leading-relaxed">
+          Kombes Winardy menguraikan konversi hasil kejahatan menjadi aset fisik yang kini disita dan diuji keasliannya.
+        </p>
+      </article>
+
+      <!-- Motion 3: Spektrum Kapital Erotis & Mujer Cabrona -->
+      <article class="interactive-card flex flex-col justify-between rounded-2xl border-2 border-borderHair bg-surface p-4 shadow-sm" tabindex="0">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-xs font-bold uppercase text-emas">3. Disertasi UAQ</span>
+            <button type="button" id="btn-concept-cycle" class="rounded-md bg-emas px-2.5 py-1 font-label text-[11px] font-bold text-ink">
+              Ganti Konsep
+            </button>
+          </div>
+          <h3 class="mt-1 font-editorial text-lg font-bold text-ink">Kapital Erotis &amp; Mujer Cabrona</h3>
+          <div class="mt-3 rounded-xl border border-borderHair bg-canvas p-3">
+            <svg viewBox="0 0 320 110" class="w-full" role="img" aria-label="Diagram gerak kapital erotis, mujer cabrona, dan narcomarketing">
+              <circle cx="160" cy="55" r="38" fill="none" stroke="#E69F00" stroke-width="2" stroke-dasharray="6 5" class="motion-anim orbit-ring" />
+              <circle cx="160" cy="55" r="22" fill="#0072B2" />
+              <text x="160" y="59" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">UAQ</text>
+              <rect x="12" y="16" width="92" height="26" rx="6" fill="#FFFFFF" stroke="#E69F00" />
+              <text x="58" y="33" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="9" font-weight="700" fill="#16181D">Kapital Erotis</text>
+              <rect x="216" y="68" width="92" height="26" rx="6" fill="#FFFFFF" stroke="#009E73" />
+              <text x="262" y="85" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="9" font-weight="700" fill="#16181D">Mujer Cabrona</text>
+            </svg>
+          </div>
+        </div>
+        <p id="motion-3-note" class="mt-3 text-xs text-inkMuted leading-relaxed">
+          <strong>Kapital Erotis:</strong> Daya tawar sosial dan perlindungan di lingkungan kartel yang patriarkal.
+        </p>
+      </article>
+
+      <!-- Motion 4: Narcomarketing & Ilusi Instan -->
+      <article class="interactive-card flex flex-col justify-between rounded-2xl border-2 border-borderHair bg-surface p-4 shadow-sm" tabindex="0">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-xs font-bold uppercase text-tealSafe">4. Industri Citra</span>
+            <button type="button" id="btn-marketing-toggle" class="rounded-md bg-tealSafe px-2.5 py-1 font-label text-[11px] font-bold text-white">
+              Bandingkan
+            </button>
+          </div>
+          <h3 class="mt-1 font-editorial text-lg font-bold text-ink">Narcomarketing &amp; Buchi-Boss</h3>
+          <div class="mt-3 rounded-xl border border-borderHair bg-canvas p-3">
+            <svg viewBox="0 0 320 110" class="w-full" role="img" aria-label="Ilustrasi narcomarketing dan paradoks kemewahan">
+              <rect x="14" y="24" width="132" height="62" rx="10" fill="#E69F00" opacity="0.16" stroke="#E69F00" stroke-width="2" />
+              <text x="80" y="51" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="700" fill="#B57A00">Ilusi Flexing</text>
+              <text x="80" y="70" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="9" fill="#16181D">Versace, LV &amp; AK-47</text>
+              <path d="M152 55 L168 55" stroke="#4A505C" stroke-width="2.5" />
+              <rect x="174" y="24" width="132" height="62" rx="10" fill="#0072B2" opacity="0.14" stroke="#0072B2" stroke-width="2" />
+              <text x="240" y="51" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="700" fill="#0072B2">Buchi-Boss</text>
+              <text x="240" y="70" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="9" fill="#16181D">Paradoks &amp; Risiko</text>
+            </svg>
+          </div>
+        </div>
+        <p id="motion-4-note" class="mt-3 text-xs text-inkMuted leading-relaxed">
+          <strong>Narcomarketing:</strong> Unggahan glamor menciptakan ilusi jalan pintas menuju kekayaan di tengah himpitan ekonomi.
+        </p>
+      </article>
+
+      <!-- Motion 5: Linimasa Penindakan & Uji Forensik -->
+      <article class="interactive-card flex flex-col justify-between rounded-2xl border-2 border-borderHair bg-surface p-4 shadow-sm sm:col-span-2 lg:col-span-2" tabindex="0">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-label text-xs font-bold uppercase text-cerulean">5. Kronologi &amp; Forensik</span>
+            <button type="button" id="btn-timeline-step" class="rounded-md bg-cerulean px-3 py-1 font-label text-[11px] font-bold text-white">
+              Maju Tahap
+            </button>
+          </div>
+          <h3 class="mt-1 font-editorial text-lg font-bold text-ink">Linimasa Penindakan 28&ndash;29 Desember 2026 &amp; Uji Keaslian Aset</h3>
+          <div class="mt-3 rounded-xl border border-borderHair bg-canvas p-3">
+            <svg viewBox="0 0 620 105" class="w-full" role="img" aria-label="Linimasa interaktif penangkapan Santi oleh Bareskrim Polri dan uji forensik aset">
+              <line x1="50" y1="52" x2="570" y2="52" stroke="#D6D2C9" stroke-width="4" />
+              <line id="timeline-active-line" x1="50" y1="52" x2="220" y2="52" stroke="#D55E00" stroke-width="4" class="motion-anim flow-line" />
+              <circle cx="95" cy="52" r="14" fill="#0072B2" />
+              <text x="95" y="56" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">28/12</text>
+              <text x="95" y="88" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="9.5" fill="#16181D">Konfirmasi Penangkapan</text>
+
+              <circle cx="310" cy="52" r="14" fill="#D55E00" />
+              <text x="310" y="56" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">29/12</text>
+              <text x="310" y="88" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="9.5" fill="#16181D">30 Orang Diamankan</text>
+
+              <circle cx="525" cy="52" r="14" fill="#E69F00" />
+              <text x="525" y="56" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700" fill="#16181D">UJI</text>
+              <text x="525" y="88" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="9.5" fill="#16181D">Keaslian Perhiasan &amp; Aset</text>
+            </svg>
+          </div>
+        </div>
+        <p id="motion-5-note" class="mt-3 text-xs text-inkMuted leading-relaxed">
+          <strong>Senin (28/12/2026):</strong> Brigjen Kristian Siagian mengonfirmasi penangkapan istri sang bandar; disusul pengamanan 30 orang pada Selasa (29/12/2026).
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Bagian 1: Narasi Pembuka & Scrollytelling Terkoordinasi -->
+  <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+
+      <!-- Kolom Narasi & Langkah Scrollytelling -->
+      <div class="lg:col-span-6 space-y-6">
+
+        <!-- Paragraf Pembuka Utuh -->
+        <section aria-label="Pembuka Investigasi" class="prose-col space-y-5">
+          <p class="narrative-context">
+            Terungkapnya kasus Ledi bos narkoba di Sungai Air Hitam, Penukal Abab Lematang Ilir (PALI) juga membuka citra istrinya, Santi. Santi yang selama ini dikenal gemar flexing barang mewah kini juga ikut memakai baju tahanan. Namun ternyata fenomena flexing di kalangan wanita kartel narkoba ini sudah dikenal sebagai gaya hidup buchona. Apa itu?
+          </p>
+          <p class="narrative-context">
+            Sebagaimana diketahui, di layar TikTok melalui akun <span class="evidence-highlight font-semibold">@santi.shop03</span>, Santi kerap tampil mencolok. Ia berjoget mengenakan gaun hijau dan perhiasan berukuran besar.
+          </p>
+          <p class="narrative-context">
+            Sedangkan latarnya adalah rumah mewah di Sungai Air Hitam, Penukal Abab Lematang Ilir (PALI), Sumatera Selatan. Dalam unggahan lain, istri bos narkoba bernama Ledi itu tak ragu memamerkan momen saat membeli iPhone Pro Max hingga berpose di depan mobil Pajero.
+          </p>
+          <p class="narrative-context">
+            Namun, aksi flexing di media sosial tersebut kini berakhir. Baju glamour Santi kini berganti dengan baju tahanan oranye. Pada <span class="evidence-highlight font-semibold">Selasa (29/12/2026)</span>, Bareskrim Polri mengamankan Santi bersama <span class="evidence-highlight font-semibold">29 orang lainnya</span> saat membongkar jaringan narkoba Ledi. Direktur Tindak Pidana IV Narkoba Bareskrim Polri, <span class="evidence-highlight font-semibold">Brigjen Kristian Siagian</span>, mengonfirmasi penangkapan istri sang bandar pada <span class="evidence-highlight font-semibold">Senin (28/12/2026)</span>.
+          </p>
+
+          <blockquote class="my-7 rounded-r-xl border-l-4 border-tahanan bg-surface px-5 py-4 shadow-sm">
+            <p class="font-editorial text-xl italic leading-snug text-ink">
+              &ldquo;Uang panas hasil peredaran narkoba diubah bentuk menjadi rumah, perhiasan, serta tas dan pakaian bermerek.&rdquo;
+            </p>
+            <footer class="mt-2 font-label text-xs font-medium text-inkMuted">
+              &mdash; Rangkuman keterangan Kasubdit V Dittipidnarkoba Bareskrim Polri, Kombes Winardy
+            </footer>
+          </blockquote>
+
+          <p class="narrative-context">
+            Uang panas hasil peredaran narkoba disebut menjadi penopang gaya hidup mewah Santi. Kasubdit V Dittipidnarkoba Bareskrim Polri, Kombes Winardy, menjelaskan bahwa hasil kejahatan itu diubah bentuk menjadi rumah, perhiasan, serta tas dan pakaian bermerek. Kini, polisi menyita deretan aset tersebut, mulai dari mobil, motor, kebun sawit, tanah, tambak, hingga barang bermerek dan perhiasan yang masih diuji keasliannya.
+          </p>
+        </section>
+
+        <!-- Scrollytelling Steps -->
+        <div class="space-y-4 pt-4" aria-label="Alur Scrollytelling Investigasi">
+          <div
+            class="scrolly-step is-active rounded-r-xl p-5"
+            data-step="1"
+            tabindex="0"
+            role="button"
+            aria-label="Fokus Bab 1: Anatomi Aset dan Pencucian Uang"
+          >
+            <span class="font-label text-xs font-bold uppercase tracking-wider text-cerulean">Bab 1 &bull; Jejak Aset</span>
+            <h2 class="mt-1 font-editorial text-2xl font-bold text-ink">Anatomi Aset &amp; Pencucian Uang</h2>
+            <p class="mt-2 text-sm sm:text-base text-inkMuted">
+              Dari likuiditas cepat (mobil, motor, iPhone Pro Max, tas/pakaian bermerek) hingga aset produktif dan lahan (kebun sawit, tanah, tambak, rumah mewah). Klik batang pada grafik di samping untuk membedah status verifikasi forensik.
+            </p>
+          </div>
+
+          <div
+            class="scrolly-step rounded-r-xl p-5"
+            data-step="2"
+            tabindex="0"
+            role="button"
+            aria-label="Fokus Bab 2: Spektrum Hiperkonsumsi Buchona"
+          >
+            <span class="font-label text-xs font-bold uppercase tracking-wider text-emas">Bab 2 &bull; Lintas Wilayah</span>
+            <h2 class="mt-1 font-editorial text-2xl font-bold text-ink">Spektrum Hiperkonsumsi Buchona</h2>
+            <p class="mt-2 text-sm sm:text-base text-inkMuted">
+              Pola istri atau pasangan gembong narkoba yang gemar memamerkan kekayaan mencolok di media sosial sejatinya bukan hal baru. Di Meksiko, fenomena ini bahkan telah berevolusi menjadi sebuah subkultur dan gaya hidup populer yang disebut &ldquo;buchona&rdquo;.
+            </p>
+            <p class="mt-2 narrative-context text-sm sm:text-base text-inkMuted">
+              Mengutip laporan <em>Los Angeles Times</em>, istilah slang &ldquo;buchona&rdquo; awalnya populer di Sinaloa, negara bagian yang menjadi markas kartel Sinaloa pimpinan Joaquin &ldquo;El Chapo&rdquo; Guzman. Sebutan ini merujuk pada para kekasih glamor dari generasi pengedar narkoba abad ke-21. Istri El Chapo, mantan ratu kecantikan Emma Coronel Aispuro, sering dianggap sebagai figur buchona paling ikonik di mata publik. Meski telah mengaku bersalah atas tuduhan konspirasi federal di pengadilan AS, gaya hidup dan penampilannya tetap menjadi perbincangan hangat di internet.
+            </p>
+            <p class="mt-2 narrative-context text-sm sm:text-base text-inkMuted">
+              Seiring waktu, makna buchona meluas. Istilah ini tak lagi sekadar melekat pada pacar atau istri bandar narkoba, melainkan juga perempuan yang berperan aktif di dalam kartel, atau bahkan siapa saja yang mengadopsi estetika serba berlebihan tersebut. Salah satu contohnya yakni penyanyi sekaligus duta gaya ini, Jenny69, yang tampil dalam video musiknya dengan setelan putih ramping, topi koboi, kuku panjang bertabur permata, hingga liontin berkilauan berbentuk siluet senjata AK-47.
+            </p>
+            <p class="mt-2 narrative-context text-sm sm:text-base text-inkMuted">
+              Ciri khas gaya buchona bertumpu pada kata berlebihan atau hiperkonsumsi. Penampilannya identik dengan lekuk tubuh ekstrem, rambut lurus sepanjang pinggang, riasan mata dramatis dengan bulu mata palsu, kuku panjang berdekorasi rumit, serta pakaian sangat ketat. Selain itu, status buchona seolah belum lengkap tanpa merek mewah seperti Versace atau Louis Vuitton. Budaya ini bahkan diadopsi menjadi simbol pemberdayaan versi tertentu, seperti merek kosmetik Buchona Cosmetics yang mempopulerkan istilah &ldquo;Buchi-Boss&rdquo; untuk menggambarkan perempuan tangguh dan berdaya.
+            </p>
+          </div>
+
+          <div
+            class="scrolly-step rounded-r-xl p-5"
+            data-step="3"
+            tabindex="0"
+            role="button"
+            aria-label="Fokus Bab 3: Kultur Budaya Kartel dan Transformasi"
+          >
+            <span class="font-label text-xs font-bold uppercase tracking-wider text-tealSafe">Bab 3 &bull; Kultur &amp; Paradoks</span>
+            <h2 class="mt-1 font-editorial text-2xl font-bold text-ink">Kultur Budaya Kartel &amp; Paradoks</h2>
+            <p class="mt-2 narrative-context text-sm sm:text-base text-inkMuted">
+              Adapun fenomena Buchona ini juga telah dibahas dalam disertasi dari Alejandra Le&oacute;n Olvera yang menjadi peneliti dan dosen di Universidad Aut&oacute;noma de Quer&eacute;taro (UAQ). Dia membedah fenomena ini dalam disertasinya tentang &ldquo;Feminitas Buchona&rdquo; dalam budaya kartel narkoba (<em>narcocultura</em>) di Meksiko.
+            </p>
+            <p class="mt-2 narrative-context text-sm sm:text-base text-inkMuted">
+              Menurut Le&oacute;n Olvera, di balik estetika glamor atau <em>narcoglamour</em>, para perempuan ini sejatinya sedang memainkan strategi bertahan hidup yang disebut &ldquo;kapital erotis&rdquo; (<em>erotic capital</em>). Di tengah lingkungan dunia narkoba yang sangat patriarkal, maskulin, dan penuh kekerasan, kecantikan serta daya tarik seksual diperlakukan layaknya aset pribadi. Untuk menaklukkan para bos kartel, mereka tidak membutuhkan senjata api, melainkan daya tawar dari kapital tersebut demi meraih mobilitas sosial naik, kemandirian finansial, dan perlindungan.
+            </p>
+            <p class="mt-2 narrative-context text-sm sm:text-base text-inkMuted">
+              Disertasi Le&oacute;n Olvera juga mencatat bahwa para buchona berupaya membalikkan stereotip lama. Alih-alih tampil sebagai perempuan tradisional yang pasif dan penurut, mereka mengadopsi identitas &ldquo;mujer cabrona&rdquo;, yakni sosok perempuan mandiri, tegas, dan berani mengambil keputusan sendiri. Mereka menampilkan diri sebagai perempuan yang independen dengan segala kemewahannya.
+            </p>
+            <p class="mt-2 narrative-context text-sm sm:text-base text-inkMuted">
+              Le&oacute;n Olvera menjelaskan bahwa unggahan gaya hidup mewah tersebut kerap dimanfaatkan oleh industri <em>narcomarketing</em> untuk menjual citra kesuksesan. Bagi sebagian perempuan muda yang hidup di tengah himpitan ekonomi, aksi flexing kehidupan mewah ini menciptakan ilusi bahwa kecantikan dan penampilan mencolok bisa menjadi jalan pintas menuju kekayaan.
+            </p>
+            <p class="mt-2 text-sm sm:text-base font-medium text-ink">
+              Fenomena buchona mengungkap sisi lain dari kehidupan mewah para pasangan kartel narkoba. Di balik kemilau emas, tas bermerek, dan foto-foto glamor di media sosial, selalu ada paradoks dan sisi gelap.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Visual Sticky Scrollytelling -->
+      <aside class="lg:col-span-6 lg:sticky lg:top-20" aria-label="Panel Visual Data Interaktif">
+        <div class="rounded-2xl border border-borderHair bg-surface p-5 sm:p-6 shadow-md">
+          <!-- Tab Kontrol Manual -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderHair pb-4">
+            <div>
+              <p id="panel-eyebrow" class="font-label text-xs font-semibold uppercase tracking-wider text-cerulean">
+                Visualisasi Bab 1
+              </p>
+              <h3 id="panel-title" class="font-editorial text-xl sm:text-2xl font-bold text-ink">
+                Anatomi Aset Sitaan &amp; Status Verifikasi
+              </h3>
+            </div>
+            <div class="flex gap-1.5" role="tablist" aria-label="Pilih visualisasi bab">
+              <button data-tab="1" role="tab" aria-selected="true" class="viz-tab rounded-lg bg-cerulean px-3 py-1.5 font-label text-xs font-semibold text-white">1. Aset</button>
+              <button data-tab="2" role="tab" aria-selected="false" class="viz-tab rounded-lg border border-borderHair bg-canvas px-3 py-1.5 font-label text-xs font-semibold text-ink">2. Buchona</button>
+              <button data-tab="3" role="tab" aria-selected="false" class="viz-tab rounded-lg border border-borderHair bg-canvas px-3 py-1.5 font-label text-xs font-semibold text-ink">3. Paradoks</button>
+            </div>
+          </div>
+
+          <!-- VIEW 1: Grafik Batang Interaktif Aset Sitaan -->
+          <div id="view-1" class="viz-view pt-5">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter kategori aset">
+                <button data-filter="all" class="asset-filter rounded-md bg-ink px-2.5 py-1 font-label text-xs font-medium text-canvas">Semua (7)</button>
+                <button data-filter="likuid" class="asset-filter rounded-md border border-borderHair bg-canvas px-2.5 py-1 font-label text-xs font-medium text-ink">Likuid &amp; Gaya</button>
+                <button data-filter="lahan" class="asset-filter rounded-md border border-borderHair bg-canvas px-2.5 py-1 font-label text-xs font-medium text-ink">Properti &amp; Lahan</button>
+                <button data-filter="forensik" class="asset-filter rounded-md border border-borderHair bg-canvas px-2.5 py-1 font-label text-xs font-medium text-ink">Uji Keaslian</button>
+              </div>
+              <span class="font-label text-[11px] text-inkMuted">Skor indeks eksposur (kualitatif temuan)</span>
+            </div>
+
+            <div id="asset-chart" class="space-y-3" aria-live="polite"></div>
+
+            <div id="asset-tooltip" class="mt-4 rounded-xl border border-cerulean/30 bg-canvas p-3.5 text-xs sm:text-sm text-ink">
+              <p class="font-label font-semibold text-cerulean">Catatan Forensik Aktif</p>
+              <p id="asset-detail-text" class="mt-1 text-inkMuted">
+                Arahkan kursor atau klik salah satu batang aset untuk melihat catatan penyitaan Bareskrim Polri.
+              </p>
+            </div>
+          </div>
+
+          <!-- VIEW 2: Grafik Batang Perbandingan PALI vs Sinaloa -->
+          <div id="view-2" class="viz-view hidden pt-5">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs text-inkMuted">Perbandingan indikator kualitatif (skala 0&ndash;100 berdasarkan naskah &amp; literatur).</p>
+              <div class="flex gap-1.5">
+                <button data-compare="both" class="compare-btn rounded-md bg-ink px-2.5 py-1 font-label text-xs font-medium text-canvas">Bandingkan</button>
+                <button data-compare="pali" class="compare-btn rounded-md border border-borderHair bg-canvas px-2.5 py-1 font-label text-xs font-medium text-ink">Fokus PALI</button>
+                <button data-compare="sinaloa" class="compare-btn rounded-md border border-borderHair bg-canvas px-2.5 py-1 font-label text-xs font-medium text-ink">Fokus Sinaloa</button>
+              </div>
+            </div>
+
+            <div class="mb-3 flex items-center gap-4 font-label text-xs">
+              <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm bg-cerulean"></span> PALI / @santi.shop03</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm bg-emas"></span> Sinaloa / Buchona</span>
+            </div>
+
+            <div id="compare-chart" class="space-y-4"></div>
+          </div>
+
+          <!-- VIEW 3: Ilustrasi SVG Kustom & Simulasi Interaktif -->
+          <div id="view-3" class="viz-view hidden pt-5">
+            <!-- Diagram Transformasi SVG -->
+            <svg viewBox="0 0 640 165" class="w-full rounded-xl border border-borderHair bg-canvas p-2" role="img" aria-label="Diagram transformasi uang panas menjadi kapital erotis dan bukti forensik">
+              <defs>
+                <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4A505C" />
+                </marker>
+              </defs>
+              <!-- Node 1 -->
+              <g class="diagram-node cursor-pointer" data-node="uang" tabindex="0" role="button" aria-label="Inspeksi node 1: Uang Panas">
+                <rect x="14" y="34" width="180" height="96" rx="12" fill="#FFFFFF" stroke="#0072B2" stroke-width="2" />
+                <text x="104" y="68" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="#0072B2">1. UANG PANAS</text>
+                <text x="104" y="92" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="11" fill="#16181D">Peredaran Narkoba</text>
+                <text x="104" y="112" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="10" fill="#4A505C">Rumah, Sawit, Tambak</text>
+              </g>
+
+              <line x1="198" y1="82" x2="226" y2="82" stroke="#4A505C" stroke-width="2" marker-end="url(#arrow-ink)" />
+
+              <!-- Node 2 -->
+              <g class="diagram-node cursor-pointer" data-node="kapital" tabindex="0" role="button" aria-label="Inspeksi node 2: Kapital Erotis">
+                <rect x="230" y="34" width="180" height="96" rx="12" fill="#FFFFFF" stroke="#E69F00" stroke-width="2" />
+                <text x="320" y="68" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="#B57A00">2. KAPITAL EROTIS</text>
+                <text x="320" y="92" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="11" fill="#16181D">Narcomarketing &amp; Flexing</text>
+                <text x="320" y="112" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="10" fill="#4A505C">Versace, LV, TikTok</text>
+              </g>
+
+              <line x1="414" y1="82" x2="442" y2="82" stroke="#4A505C" stroke-width="2" marker-end="url(#arrow-ink)" />
+
+              <!-- Node 3 -->
+              <g class="diagram-node cursor-pointer" data-node="forensik" tabindex="0" role="button" aria-label="Inspeksi node 3: Bukti Forensik">
+                <rect x="446" y="34" width="180" height="96" rx="12" fill="#FFFFFF" stroke="#D55E00" stroke-width="2" />
+                <circle cx="610" cy="48" r="6" fill="#D55E00" class="pulse-ring" />
+                <text x="536" y="68" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="#D55E00">3. BUKTI FORENSIK</text>
+                <text x="536" y="92" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="11" fill="#16181D">Penyitaan &amp; Tahanan</text>
+                <text x="536" y="112" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="10" fill="#4A505C">Baju Oranye &amp; Uji Asli</text>
+              </g>
+            </svg>
+            <p id="diagram-node-note" class="mt-2 font-label text-xs text-inkMuted">
+              Klik salah satu simpul diagram di atas untuk memeriksa catatan bukti.
+            </p>
+
+            <!-- Simulasi Fase Glamor vs Baju Tahanan Oranye -->
+            <div class="mt-4 rounded-xl border border-borderHair bg-canvas p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label text-xs font-bold uppercase tracking-wider text-ink">Simulasi Citra Publik</span>
+                <div class="flex gap-1.5" role="group" aria-label="Pilih fase citra publik">
+                  <button id="sim-flex" type="button" class="rounded-lg bg-tealSafe px-3 py-1 font-label text-xs font-semibold text-white">Fase Glamor</button>
+                  <button id="sim-tahanan" type="button" class="rounded-lg border border-borderHair bg-surface px-3 py-1 font-label text-xs font-semibold text-ink">Baju Oranye</button>
+                </div>
+              </div>
+              <p id="sim-caption" class="mt-2.5 text-xs sm:text-sm text-inkMuted leading-relaxed">
+                <strong>Fase Glamor (Narcoglamour):</strong> Gaun hijau, perhiasan berukuran besar, rumah mewah di Sungai Air Hitam, iPhone Pro Max, dan mobil Pajero memicu ilusi mobilitas sosial cepat.
+              </p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Bagian 2: Peta & Citra Satelit Tanpa API -->
+  <section class="mx-auto mt-16 mb-16 max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Peta Sebaran Fenomena dan Lokasi Investigasi">
+    <div class="rounded-2xl border border-borderHair bg-surface p-5 sm:p-7 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="font-label text-xs font-semibold uppercase tracking-wider text-tealSafe">
+            Geospasial Terbuka (Tanpa API Key)
+          </p>
+          <h2 class="mt-1 font-editorial text-3xl font-bold text-ink">
+            Tiga Titik Poros: PALI, Sinaloa, dan Quer&eacute;taro
+          </h2>
+          <p class="mt-1 text-sm text-inkMuted max-w-2xl">
+            Menggunakan tile citra satelit terbuka (Esri World Imagery) dengan fallback OpenStreetMap dan peta vektor SVG interaktif jika jaringan terbatas.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Fokus lokasi peta">
+          <button type="button" data-loc="pali" class="loc-btn rounded-lg bg-tahanan px-3.5 py-2 font-label text-xs font-semibold text-white">Sungai Air Hitam, PALI</button>
+          <button type="button" data-loc="sinaloa" class="loc-btn rounded-lg border border-borderHair bg-canvas px-3.5 py-2 font-label text-xs font-semibold text-ink">Sinaloa, Meksiko</button>
+          <button type="button" data-loc="queretaro" class="loc-btn rounded-lg border border-borderHair bg-canvas px-3.5 py-2 font-label text-xs font-semibold text-ink">UAQ, Quer&eacute;taro</button>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div class="lg:col-span-8 overflow-hidden rounded-xl border border-borderHair">
+          <div id="leaflet-map"></div>
+          <!-- Fallback Peta Vektor SVG Interaktif -->
+          <svg id="svg-map-fallback" viewBox="0 0 800 380" class="hidden w-full bg-[#DCE6EC]" role="img" aria-label="Peta vektor interaktif PALI Sumatera Selatan, Sinaloa, dan Querétaro Meksiko">
+            <rect x="0" y="0" width="800" height="380" fill="#D5E2EA" />
+            <ellipse cx="195" cy="195" rx="115" ry="78" fill="#A9C5B5" stroke="#5A7A68" stroke-width="2" />
+            <ellipse cx="605" cy="215" rx="135" ry="86" fill="#A9C5B5" stroke="#5A7A68" stroke-width="2" />
+            <path d="M 165 170 Q 390 60 615 225" fill="none" stroke="#0072B2" stroke-width="2.5" stroke-dasharray="8 6" />
+            <g class="cursor-pointer" onclick="window.__setMapLoc && window.__setMapLoc('sinaloa')">
+              <circle cx="165" cy="170" r="11" fill="#E69F00" stroke="#16181D" stroke-width="2" />
+              <text x="165" y="150" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="#16181D">Sinaloa</text>
+            </g>
+            <g class="cursor-pointer" onclick="window.__setMapLoc && window.__setMapLoc('queretaro')">
+              <circle cx="225" cy="222" r="10" fill="#009E73" stroke="#16181D" stroke-width="2" />
+              <text x="225" y="248" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="#16181D">Quer&eacute;taro (UAQ)</text>
+            </g>
+            <g class="cursor-pointer" onclick="window.__setMapLoc && window.__setMapLoc('pali')">
+              <circle cx="615" cy="225" r="12" fill="#D55E00" stroke="#16181D" stroke-width="2" />
+              <text x="615" y="202" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="#16181D">PALI, Sumsel</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col justify-between rounded-xl border border-borderHair bg-canvas p-5">
+          <div>
+            <span id="loc-badge" class="inline-block rounded-full bg-tahanan/15 px-3 py-1 font-label text-xs font-bold text-tahanan">
+              Titik Penindakan
+            </span>
+            <h3 id="loc-title" class="mt-3 font-editorial text-2xl font-bold text-ink">
+              Sungai Air Hitam, PALI, Sumatera Selatan
+            </h3>
+            <p id="loc-coords" class="mt-1 font-label text-xs text-inkMuted">Koordinat: -3.1945, 103.8762</p>
+            <p id="loc-desc" class="mt-3 text-sm text-inkMuted leading-relaxed">
+              Lokasi rumah mewah dan aktivitas TikTok @santi.shop03. Bareskrim Polri mengamankan Santi bersama 29 orang lainnya dalam pembongkaran jaringan narkoba Ledi.
+            </p>
+          </div>
+
+          <div class="mt-6 border-t border-borderHair pt-4 text-xs text-inkMuted">
+            <p class="font-label font-semibold text-ink">Mode Baca Cepat</p>
+            <div class="mt-2 flex gap-2">
+              <button id="btn-mode-full" type="button" aria-pressed="true" class="rounded-lg border border-ink bg-ink px-3 py-1.5 font-label text-xs font-semibold text-canvas transition hover:bg-ink/90">
+                Narasi Penuh
+              </button>
+              <button id="btn-mode-evidence" type="button" aria-pressed="false" class="rounded-lg border border-borderHair bg-surface px-3 py-1.5 font-label text-xs font-semibold text-ink transition hover:border-cerulean hover:text-cerulean">
+                Sorotan Bukti
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leaflet JS (Tanpa API Key) -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Data Aset Sitaan (berdasarkan naskah)
+      const ASSETS = [
+        { id: 'rumah', label: 'Rumah Mewah (PALI)', group: 'lahan', score: 92, color: '#0072B2', note: 'Latar unggahan @santi.shop03 di Sungai Air Hitam; hasil konversi uang panas.' },
+        { id: 'sawit', label: 'Kebun Sawit', group: 'lahan', score: 86, color: '#009E73', note: 'Aset produktif berbasis lahan yang masuk daftar sitaan Bareskrim Polri.' },
+        { id: 'tanah', label: 'Tanah', group: 'lahan', score: 80, color: '#009E73', note: 'Bagian dari diversifikasi aset tak bergerak jaringan narkoba Ledi.' },
+        { id: 'tambak', label: 'Tambak', group: 'lahan', score: 74, color: '#009E73', note: 'Aset perikanan/lahan yang disita penyidik.' },
+        { id: 'mobil', label: 'Mobil (termasuk Pajero)', group: 'likuid', score: 84, color: '#E69F00', note: 'Kendaraan roda empat yang dipamerkan di media sosial dan kini disita.' },
+        { id: 'motor', label: 'Motor', group: 'likuid', score: 66, color: '#E69F00', note: 'Deretan kendaraan bermotor hasil penindakan.' },
+        { id: 'mewah', label: 'Perhiasan & Tas Bermerek', group: 'forensik', score: 95, color: '#D55E00', note: 'Masih diuji keasliannya oleh penyidik; kontras dengan baju tahanan oranye.' }
+      ];
+
+      // Data Perbandingan Kualitatif PALI vs Sinaloa
+      const COMPARE_DATA = [
+        { metric: 'Eksposur Media Sosial & Flexing', pali: 90, sinaloa: 96 },
+        { metric: 'Simbolisme Merek Mewah / Status', pali: 82, sinaloa: 94 },
+        { metric: 'Konversi ke Aset Fisik / Lahan', pali: 92, sinaloa: 78 },
+        { metric: 'Penindakan Hukum & Penyitaan', pali: 88, sinaloa: 85 }
+      ];
+
+      // Data Lokasi Geospasial
+      const LOCATIONS = {
+        pali: {
+          badge: 'Titik Penindakan',
+          title: 'Sungai Air Hitam, PALI, Sumatera Selatan',
+          coords: [-3.1945, 103.8762],
+          zoom: 9,
+          color: '#D55E00',
+          desc: 'Lokasi rumah mewah dan aktivitas TikTok @santi.shop03. Bareskrim Polri mengamankan Santi bersama 29 orang lainnya dalam pembongkaran jaringan narkoba Ledi.'
+        },
+        sinaloa: {
+          badge: 'Asal Subkultur Buchona',
+          title: 'Sinaloa, Meksiko',
+          coords: [24.8091, -107.394],
+          zoom: 6,
+          color: '#E69F00',
+          desc: 'Markas kartel Sinaloa pimpinan Joaquin "El Chapo" Guzman. Istilah buchona dipopulerkan di sini (laporan Los Angeles Times), dengan figur seperti Emma Coronel Aispuro dan Jenny69.'
+        },
+        queretaro: {
+          badge: 'Rujukan Akademik',
+          title: 'Universidad Autónoma de Querétaro (UAQ), Meksiko',
+          coords: [20.5888, -100.3899],
+          zoom: 8,
+          color: '#009E73',
+          desc: 'Tempat peneliti Alejandra León Olvera membedah "Feminitas Buchona", kapital erotis, mujer cabrona, dan narcomarketing.'
+        }
+      };
+
+      let activeAssetFilter = 'all';
+      let activeCompareMode = 'both';
+
+      // Render Grafik Batang Aset Sitaan
+      function renderAssetChart() {
+        const container = document.getElementById('asset-chart');
+        const detailEl = document.getElementById('asset-detail-text');
+        const filtered = activeAssetFilter === 'all' ? ASSETS : ASSETS.filter((a) => a.group === activeAssetFilter);
+
+        container.innerHTML = filtered
+          .map(
+            (item) => `
+          <div
+            class="asset-row cursor-pointer rounded-xl border border-borderHair bg-canvas p-3 transition hover:border-cerulean"
+            data-note="${item.note.replace(/"/g, '&quot;')}"
+            data-label="${item.label.replace(/"/g, '&quot;')}"
+            tabindex="0"
+            role="button"
+          >
+            <div class="flex items-center justify-between gap-2 text-xs font-label">
+              <span class="font-semibold text-ink">${item.label}</span>
+              <span class="font-bold text-inkMuted">${item.score}/100</span>
+            </div>
+            <div class="mt-2 h-3 w-full overflow-hidden rounded-full bg-borderHair/50">
+              <div class="bar-rect h-full rounded-full" style="width:${item.score}%; background-color:${item.color};"></div>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        container.querySelectorAll('.asset-row').forEach((row) => {
+          const show = () => {
+            detailEl.innerHTML = `<strong class="text-ink">${row.dataset.label}:</strong> ${row.dataset.note}`;
+            playClickTone();
+          };
+          row.addEventListener('mouseenter', show);
+          row.addEventListener('click', show);
+          row.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              show();
+            }
+          });
+        });
+      }
+
+      // Render Grafik Batang Perbandingan PALI vs Sinaloa
+      function renderCompareChart() {
+        const container = document.getElementById('compare-chart');
+        container.innerHTML = COMPARE_DATA.map((row) => {
+          const showPali = activeCompareMode === 'both' || activeCompareMode === 'pali';
+          const showSinaloa = activeCompareMode === 'both' || activeCompareMode === 'sinaloa';
+          return `
+            <div class="rounded-xl border border-borderHair bg-canvas p-3.5">
+              <p class="font-label text-xs font-bold text-ink">${row.metric}</p>
+              ${
+                showPali
+                  ? `<div class="mt-2">
+                      <div class="flex justify-between text-[11px] font-label text-inkMuted"><span>PALI / @santi.shop03</span><span>${row.pali}</span></div>
+                      <div class="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-borderHair/50">
+                        <div class="bar-rect h-full rounded-full bg-cerulean" style="width:${row.pali}%"></div>
+                      </div>
+                    </div>`
+                  : ''
+              }
+              ${
+                showSinaloa
+                  ? `<div class="mt-2">
+                      <div class="flex justify-between text-[11px] font-label text-inkMuted"><span>Sinaloa / Buchona</span><span>${row.sinaloa}</span></div>
+                      <div class="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-borderHair/50">
+                        <div class="bar-rect h-full rounded-full bg-emas" style="width:${row.sinaloa}%"></div>
+                      </div>
+                    </div>`
+                  : ''
+              }
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Filter aset
+      document.querySelectorAll('.asset-filter').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeAssetFilter = btn.dataset.filter;
+          document.querySelectorAll('.asset-filter').forEach((b) => {
+            const active = b.dataset.filter === activeAssetFilter;
+            b.className = active
+              ? 'asset-filter rounded-md bg-ink px-2.5 py-1 font-label text-xs font-medium text-canvas'
+              : 'asset-filter rounded-md border border-borderHair bg-canvas px-2.5 py-1 font-label text-xs font-medium text-ink';
+          });
+          renderAssetChart();
+          playClickTone();
+        });
+      });
+
+      // Mode perbandingan
+      document.querySelectorAll('.compare-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCompareMode = btn.dataset.compare;
+          document.querySelectorAll('.compare-btn').forEach((b) => {
+            const active = b.dataset.compare === activeCompareMode;
+            b.className = active
+              ? 'compare-btn rounded-md bg-ink px-2.5 py-1 font-label text-xs font-medium text-canvas'
+              : 'compare-btn rounded-md border border-borderHair bg-canvas px-2.5 py-1 font-label text-xs font-medium text-ink';
+          });
+          renderCompareChart();
+          playClickTone();
+        });
+      });
+
+      // Aktivasi Tab Visualisasi Scrollytelling
+      const PANEL_META = {
+        '1': { eyebrow: 'Visualisasi Bab 1', title: 'Anatomi Aset Sitaan & Status Verifikasi', colorClass: 'bg-cerulean' },
+        '2': { eyebrow: 'Visualisasi Bab 2', title: 'Perbandingan PALI vs Sinaloa (Buchona)', colorClass: 'bg-emas' },
+        '3': { eyebrow: 'Visualisasi Bab 3', title: 'Transformasi Uang Panas, Kapital Erotis & Bukti', colorClass: 'bg-tealSafe' }
+      };
+
+      function activateVizTab(step) {
+        const key = String(step || '1');
+        const meta = PANEL_META[key] || PANEL_META['1'];
+
+        document.getElementById('panel-eyebrow').textContent = meta.eyebrow;
+        document.getElementById('panel-title').textContent = meta.title;
+
+        document.querySelectorAll('.viz-view').forEach((view) => {
+          view.classList.toggle('hidden', view.id !== `view-${key}`);
+        });
+
+        document.querySelectorAll('.viz-tab').forEach((tab) => {
+          const isSelected = tab.dataset.tab === key;
+          tab.setAttribute('aria-selected', String(isSelected));
+          tab.className = isSelected
+            ? `viz-tab rounded-lg ${meta.colorClass} px-3 py-1.5 font-label text-xs font-semibold text-white`
+            : 'viz-tab rounded-lg border border-borderHair bg-canvas px-3 py-1.5 font-label text-xs font-semibold text-ink';
+        });
+
+        document.querySelectorAll('.scrolly-step').forEach((el) => {
+          el.classList.toggle('is-active', el.dataset.step === key);
+        });
+      }
+
+      document.querySelectorAll('.viz-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activateVizTab(tab.dataset.tab);
+          playClickTone();
+        });
+      });
+
+      document.querySelectorAll('.scrolly-step').forEach((stepEl) => {
+        stepEl.addEventListener('click', () => {
+          activateVizTab(stepEl.dataset.step);
+          playClickTone();
+        });
+      });
+
+      // Expand/collapse kartu temuan interaktif
+      document.querySelectorAll('.interactive-card[data-expand]').forEach((card) => {
+        const toggleCard = () => {
+          const detail = card.querySelector('.card-detail');
+          if (!detail) return;
+          const willOpen = detail.classList.contains('hidden');
+          detail.classList.toggle('hidden', !willOpen);
+          card.setAttribute('aria-expanded', String(willOpen));
+          playClickTone();
+        };
+        card.addEventListener('click', toggleCard);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      // Kontrol ukuran huruf, audio/mute, dan tema Terang/Gelap
+      let fontScale = 1;
+      let audioMuted = true;
+      let audioCtx = null;
+
+      function playClickTone() {
+        if (audioMuted) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = 540;
+          gain.gain.value = 0.04;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.06);
+        } catch (_) {}
+      }
+
+      document.getElementById('btn-font-dec').addEventListener('click', () => {
+        fontScale = Math.max(0.88, Number((fontScale - 0.06).toFixed(2)));
+        document.documentElement.style.setProperty('--body-scale', String(fontScale));
+        playClickTone();
+      });
+
+      document.getElementById('btn-font-inc').addEventListener('click', () => {
+        fontScale = Math.min(1.24, Number((fontScale + 0.06).toFixed(2)));
+        document.documentElement.style.setProperty('--body-scale', String(fontScale));
+        playClickTone();
+      });
+
+      const btnAudio = document.getElementById('btn-audio-toggle');
+      btnAudio.addEventListener('click', () => {
+        audioMuted = !audioMuted;
+        btnAudio.setAttribute('aria-pressed', String(!audioMuted));
+        btnAudio.textContent = audioMuted ? 'Mute' : 'Audio';
+        if (!audioMuted) playClickTone();
+      });
+
+      const btnTheme = document.getElementById('btn-theme-toggle');
+      const themeLabel = document.getElementById('theme-label');
+      btnTheme.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          themeLabel.textContent = 'Terang';
+          btnTheme.setAttribute('aria-pressed', 'false');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeLabel.textContent = 'Gelap';
+          btnTheme.setAttribute('aria-pressed', 'true');
+        }
+        playClickTone();
+      });
+
+      // Tombol Sorotan Bukti di Cover
+      document.getElementById('btn-cover-evidence').addEventListener('click', () => {
+        document.getElementById('btn-mode-evidence').click();
+        document.getElementById('isi-investigasi').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('btn-cover-motion').addEventListener('click', () => {
+        document.getElementById('motion-grafis-utama').scrollIntoView({ behavior: 'smooth' });
+        playClickTone();
+      });
+
+      document.getElementById('btn-cover-theme').addEventListener('click', () => {
+        btnTheme.click();
+      });
+
+      window.__setMapLoc = (key) => setLocationFocus(key, true);
+
+      // Kontrol Motion Grafis (Play/Pause/Replay + Fase + Konsep)
+      const motionDeck = document.getElementById('motion-deck');
+      const btnMotionToggle = document.getElementById('btn-motion-toggle');
+      const btnMotionReplay = document.getElementById('btn-motion-replay');
+      let motionPaused = false;
+
+      btnMotionToggle.addEventListener('click', () => {
+        motionPaused = !motionPaused;
+        motionDeck.classList.toggle('motion-paused', motionPaused);
+        btnMotionToggle.textContent = motionPaused ? 'Putar Animasi' : 'Jeda Animasi';
+        playClickTone();
+      });
+
+      btnMotionReplay.addEventListener('click', () => {
+        motionDeck.classList.remove('motion-paused');
+        motionPaused = false;
+        btnMotionToggle.textContent = 'Jeda Animasi';
+        motionDeck.querySelectorAll('.motion-anim').forEach((el) => {
+          el.style.animation = 'none';
+          void el.offsetWidth;
+          el.style.animation = '';
+        });
+        playClickTone();
+      });
+
+      let flexPhase = true;
+      const motion1Note = document.getElementById('motion-1-note');
+      document.querySelector('.motion-phase-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        flexPhase = !flexPhase;
+        motion1Note.innerHTML = flexPhase
+          ? '<strong>Fase Glamor (@santi.shop03):</strong> Gaun hijau, perhiasan besar, rumah mewah di PALI, iPhone Pro Max, dan Pajero.'
+          : '<strong>Fase Penindakan:</strong> Baju tahanan oranye; Santi diamankan bersama 29 orang lainnya oleh Bareskrim Polri.';
+        playClickTone();
+      });
+
+      document.querySelector('[data-asset-jump="lahan"]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        activateVizTab(1);
+        const lahanBtn = document.querySelector('.asset-filter[data-filter="lahan"]');
+        if (lahanBtn) lahanBtn.click();
+        playClickTone();
+      });
+
+      const concepts = [
+        '<strong>Kapital Erotis:</strong> Daya tawar sosial dan perlindungan di lingkungan kartel yang patriarkal.',
+        '<strong>Mujer Cabrona:</strong> Identitas mandiri, tegas, dan berani mengambil keputusan untuk membalikkan stereotip pasif.',
+        '<strong>Narcomarketing &amp; Buchi-Boss:</strong> Estetika mewah yang menciptakan ilusi jalan pintas kekayaan bagi perempuan muda.'
+      ];
+      let conceptIdx = 0;
+      const motion3Note = document.getElementById('motion-3-note');
+      document.getElementById('btn-concept-cycle').addEventListener('click', (e) => {
+        e.stopPropagation();
+        conceptIdx = (conceptIdx + 1) % concepts.length;
+        motion3Note.innerHTML = concepts[conceptIdx];
+        playClickTone();
+      });
+
+      let marketingAlt = false;
+      const motion4Note = document.getElementById('motion-4-note');
+      document.getElementById('btn-marketing-toggle').addEventListener('click', (e) => {
+        e.stopPropagation();
+        marketingAlt = !marketingAlt;
+        motion4Note.innerHTML = marketingAlt
+          ? '<strong>Realitas Hukum:</strong> Dari Emma Coronel hingga Santi di PALI, simbol kemewahan berakhir di meja penyidikan dan ruang tahanan.'
+          : '<strong>Narcomarketing:</strong> Unggahan glamor menciptakan ilusi jalan pintas menuju kekayaan di tengah himpitan ekonomi.';
+        playClickTone();
+      });
+
+      const timelineStages = [
+        { x2: 220, note: '<strong>Senin (28/12/2026):</strong> Brigjen Kristian Siagian mengonfirmasi penangkapan istri sang bandar; disusul pengamanan 30 orang pada Selasa (29/12/2026).' },
+        { x2: 420, note: '<strong>Selasa (29/12/2026):</strong> Bareskrim Polri mengamankan Santi bersama 29 orang lainnya saat membongkar jaringan narkoba Ledi.' },
+        { x2: 570, note: '<strong>Tahap Forensik:</strong> Polisi menyita mobil, motor, kebun sawit, tanah, tambak, serta barang bermerek dan perhiasan yang masih diuji keasliannya.' }
+      ];
+      let timelineIdx = 0;
+      const timelineLine = document.getElementById('timeline-active-line');
+      const timelineNote = document.getElementById('motion-5-note');
+      const btnTimelineStep = document.getElementById('btn-timeline-step');
+      if (btnTimelineStep) {
+        btnTimelineStep.addEventListener('click', (e) => {
+          e.stopPropagation();
+          timelineIdx = (timelineIdx + 1) % timelineStages.length;
+          const stage = timelineStages[timelineIdx];
+          if (timelineLine) timelineLine.setAttribute('x2', String(stage.x2));
+          if (timelineNote) timelineNote.innerHTML = stage.note;
+          playClickTone();
+        });
+      }
+
+      const diagramNotes = {
+        uang: 'Simpul 1 — Uang Panas: Hasil peredaran narkoba diubah menjadi rumah, mobil, motor, kebun sawit, tanah, dan tambak.',
+        kapital: 'Simpul 2 — Kapital Erotis: Strategi daya tawar sosial dan estetika buchona/narcomarketing di media sosial.',
+        forensik: 'Simpul 3 — Bukti Forensik: Penyitaan aset oleh Bareskrim Polri, baju tahanan oranye, serta uji keaslian perhiasan.'
+      };
+      const diagramNoteEl = document.getElementById('diagram-node-note');
+      document.querySelectorAll('.diagram-node').forEach((node) => {
+        const inspect = () => {
+          const msg = diagramNotes[node.dataset.node];
+          if (msg && diagramNoteEl) diagramNoteEl.textContent = msg;
+          playClickTone();
+        };
+        node.addEventListener('click', inspect);
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            inspect();
+          }
+        });
+      });
+
+      // Intersection Observer untuk Scrollytelling
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                activateVizTab(entry.target.dataset.step);
+              }
+            });
+          },
+          { rootMargin: '-25% 0px -45% 0px', threshold: 0.15 }
+        );
+        document.querySelectorAll('.scrolly-step').forEach((el) => observer.observe(el));
+      }
+
+      // Simulasi Fase Glamor vs Baju Tahanan Oranye
+      const simCaption = document.getElementById('sim-caption');
+      const btnFlex = document.getElementById('sim-flex');
+      const btnTahanan = document.getElementById('sim-tahanan');
+
+      btnFlex.addEventListener('click', () => {
+        btnFlex.className = 'rounded-lg bg-tealSafe px-3 py-1 font-label text-xs font-semibold text-white';
+        btnTahanan.className = 'rounded-lg border border-borderHair bg-surface px-3 py-1 font-label text-xs font-semibold text-ink';
+        simCaption.innerHTML =
+          '<strong>Fase Glamor (Narcoglamour):</strong> Gaun hijau, perhiasan berukuran besar, rumah mewah di Sungai Air Hitam, iPhone Pro Max, dan mobil Pajero memicu ilusi mobilitas sosial cepat.';
+      });
+
+      btnTahanan.addEventListener('click', () => {
+        btnTahanan.className = 'rounded-lg bg-tahanan px-3 py-1 font-label text-xs font-semibold text-white';
+        btnFlex.className = 'rounded-lg border border-borderHair bg-surface px-3 py-1 font-label text-xs font-semibold text-ink';
+        simCaption.innerHTML =
+          '<strong>Fase Penindakan:</strong> Baju glamor berganti menjadi baju tahanan oranye. Bareskrim Polri mengamankan Santi bersama 29 orang lainnya dalam pembongkaran jaringan narkoba Ledi.';
+      });
+
+      // Toggle Narasi Penuh / Sorotan Bukti
+      const btnFull = document.getElementById('btn-mode-full');
+      const btnEvidence = document.getElementById('btn-mode-evidence');
+
+      btnFull.addEventListener('click', () => {
+        document.body.classList.remove('evidence-mode');
+        btnFull.setAttribute('aria-pressed', 'true');
+        btnEvidence.setAttribute('aria-pressed', 'false');
+        btnFull.className = 'rounded-lg border border-ink bg-ink px-3 py-1.5 font-label text-xs font-semibold text-canvas transition hover:bg-ink/90';
+        btnEvidence.className = 'rounded-lg border border-borderHair bg-surface px-3 py-1.5 font-label text-xs font-semibold text-ink transition hover:border-cerulean hover:text-cerulean';
+      });
+
+      btnEvidence.addEventListener('click', () => {
+        document.body.classList.add('evidence-mode');
+        btnEvidence.setAttribute('aria-pressed', 'true');
+        btnFull.setAttribute('aria-pressed', 'false');
+        btnEvidence.className = 'rounded-lg border border-emas bg-emas px-3 py-1.5 font-label text-xs font-semibold text-ink transition';
+        btnFull.className = 'rounded-lg border border-borderHair bg-surface px-3 py-1.5 font-label text-xs font-semibold text-ink transition hover:border-cerulean hover:text-cerulean';
+      });
+
+      // Progress Bar Baca
+      const progressEl = document.getElementById('read-progress');
+      window.addEventListener(
+        'scroll',
+        () => {
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+          progressEl.style.transform = `scaleX(${ratio})`;
+        },
+        { passive: true }
+      );
+
+      // Peta Leaflet dengan Fallback SVG Aman
+      let map = null;
+      const markers = {};
+
+      function initMap() {
+        const mapEl = document.getElementById('leaflet-map');
+        const fallbackEl = document.getElementById('svg-map-fallback');
+
+        if (typeof window.L === 'undefined') {
+          mapEl.classList.add('hidden');
+          fallbackEl.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          map = L.map('leaflet-map', { scrollWheelZoom: false }).setView(LOCATIONS.pali.coords, 3);
+
+          const esriSat = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            { attribution: 'Tiles &copy; Esri', maxZoom: 18 }
+          );
+          const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap',
+            maxZoom: 19
+          });
+
+          esriSat.on('tileerror', () => {
+            if (!map.hasLayer(osmLayer)) {
+              osmLayer.addTo(map);
+            }
+          });
+
+          esriSat.addTo(map);
+
+          Object.entries(LOCATIONS).forEach(([key, loc]) => {
+            const marker = L.circleMarker(loc.coords, {
+              radius: 10,
+              fillColor: loc.color,
+              color: '#16181D',
+              weight: 2,
+              opacity: 1,
+              fillOpacity: 0.92
+            })
+              .addTo(map)
+              .bindPopup(`<strong>${loc.title}</strong><br/><span style="font-size:12px">${loc.desc}</span>`);
+
+            marker.on('click', () => setLocationFocus(key, false));
+            markers[key] = marker;
+          });
+
+          setLocationFocus('pali', false);
+        } catch (err) {
+          mapEl.classList.add('hidden');
+          fallbackEl.classList.remove('hidden');
+        }
+      }
+
+      function setLocationFocus(key, fly = true) {
+        const loc = LOCATIONS[key];
+        if (!loc) return;
+
+        document.getElementById('loc-badge').textContent = loc.badge;
+        document.getElementById('loc-title').textContent = loc.title;
+        document.getElementById('loc-coords').textContent = `Koordinat: ${loc.coords[0].toFixed(4)}, ${loc.coords[1].toFixed(4)}`;
+        document.getElementById('loc-desc').textContent = loc.desc;
+
+        document.querySelectorAll('.loc-btn').forEach((btn) => {
+          const active = btn.dataset.loc === key;
+          btn.className = active
+            ? 'loc-btn rounded-lg bg-tahanan px-3.5 py-2 font-label text-xs font-semibold text-white'
+            : 'loc-btn rounded-lg border border-borderHair bg-canvas px-3.5 py-2 font-label text-xs font-semibold text-ink';
+        });
+
+        if (map) {
+          if (fly) {
+            map.flyTo(loc.coords, Math.min(loc.zoom, 7), { duration: 1.1 });
+          } else {
+            map.setView(loc.coords, 3);
+          }
+          if (markers[key]) markers[key].openPopup();
+        }
+      }
+
+      document.querySelectorAll('.loc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setLocationFocus(btn.dataset.loc, true));
+      });
+
+      // Inisialisasi awal
+      renderAssetChart();
+      renderCompareChart();
+      window.addEventListener('load', initMap);
+    })();
+  </script>
+</body>
+</html>
